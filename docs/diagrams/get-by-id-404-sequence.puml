@@ -1,0 +1,27 @@
+@startuml
+title GET /products/{id} - id does not exist
+
+actor Client
+participant "GlobalExceptionHandler" as H
+participant "ProductController" as C
+participant "ProductService" as S
+participant "ProductRepository" as R
+
+Client -> C : GET /products/99
+activate C
+C -> S : findById(99)
+activate S
+S -> R : findById(99)
+activate R
+R --> S : Optional.empty()
+deactivate R
+S --> C : throws ProductNotFoundException(99)
+deactivate S
+C -> H : handleNotFound(ex)
+deactivate C
+activate H
+H --> Client : 404 Not Found {status, error, message}
+deactivate H
+
+note over H, C : Strictly, Spring's DispatcherServlet calls the handler;\ndrawing it from the controller is the accepted simplification.
+@enduml

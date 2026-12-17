@@ -12,7 +12,7 @@ public abstract class Product {
     public Product(Long id, String name, double price) {
         this.id = id;
         this.name = name;
-        this.price = price;
+        this.price = validPrice(price); // same rule as setPrice, so no object starts invalid
     }
 
     public Long getId() {
@@ -36,10 +36,14 @@ public abstract class Product {
     }
 
     public void setPrice(double price) {
+        this.price = validPrice(price);
+    }
+
+    private static double validPrice(double price) {
         if (price < 0) {
             throw new IllegalArgumentException("Price cannot be negative");
         }
-        this.price = price;
+        return price;
     }
 
     public abstract String getSummary();

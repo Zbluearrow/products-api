@@ -25,6 +25,12 @@ class DigitalProductTest {
                 () -> ebook.setPrice(-0.01));
     }
 
+    @Test
+    void shouldRejectNegativePriceInConstructor() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new DigitalProduct(1L, "E-book", -0.01, "/dl/1", 4.2));
+    }
+
     // ── Activity 4: boundary tests for the discount rule (0 to 0.20) ──
 
     @Test

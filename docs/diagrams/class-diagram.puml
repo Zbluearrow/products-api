@@ -1,0 +1,113 @@
+@startuml
+!pragma layout smetana
+title Products API - class diagram
+skinparam classAttributeIconSize 0
+
+class ProductController <<RestController>> {
+  - productService : ProductService
+  + ProductController(productService : ProductService)
+  + getAllProducts() : List<Product>
+  + getSummaries() : List<String>
+  + getProductById(id : Long) : Product
+  + search(name : String) : List<Product>
+  + addProduct(product : DigitalProduct) : Product
+  + deleteProduct(id : Long) : void
+}
+
+class ProductService <<Service>> {
+  - repository : ProductRepository
+  + ProductService(repository : ProductRepository)
+  + findAll() : List<Product>
+  + findById(id : Long) : Product
+  + addProduct(product : Product) : Product
+  + deleteProduct(id : Long) : void
+  + getAllSummaries() : List<String>
+  + findByName(name : String) : List<Product>
+}
+
+interface ProductRepository <<interface>> {
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
+}
+
+class InMemoryProductRepository <<Repository>> {
+  - products : List<Product>
+  - nextId : Long
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
+}
+
+class GlobalExceptionHandler <<RestControllerAdvice>> {
+  + handleNotFound(ex : ProductNotFoundException) : Map<String, Object>
+  + handleBadRequest(ex : IllegalArgumentException) : Map<String, Object>
+}
+
+class ProductNotFoundException {
+  + ProductNotFoundException(id : Long)
+}
+
+class RuntimeException
+
+abstract class Product {
+  - id : Long
+  - name : String
+  - price : double
+  + Product()
+  + Product(id : Long, name : String, price : double)
+  + setPrice(price : double) : void
+  - {static} validPrice(price : double) : double
+  + {abstract} getSummary() : String
+}
+
+class DigitalProduct {
+  - downloadUrl : String
+  - fileSizeMB : double
+  - discountedPrice : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+  + getDownloadUrl() : String
+  + getFileSizeMB() : double
+}
+
+class PhysicalProduct {
+  - weightKg : double
+  - dimensions : String
+  - discountedPrice : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+  + getWeightKg() : double
+  + getDimensions() : String
+}
+
+interface Discountable <<interface>> {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+' association: a field of that type
+ProductController --> ProductService : - productService
+ProductService --> ProductRepository : - repository
+InMemoryProductRepository --> "0..*" Product : - products
+
+' realisation: dashed line, hollow triangle
+ProductRepository <|.. InMemoryProductRepository
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+
+' inheritance: solid line, hollow triangle
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+RuntimeException <|-- ProductNotFoundException
+
+' dependency: uses or throws, no field
+ProductService ..> ProductNotFoundException : <<throws>>
+GlobalExceptionHandler ..> ProductNotFoundException : <<handles>>
+
+note "Getters and setters for id and name, and the\nsubclass constructors, are omitted.\nCustomer and Address: docs/uml/CustomerAddress.md" as N1
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+title POST /products
+
+actor Client
+participant "ProductController" as C
+participant "ProductService" as S
+participant "ProductRepository" as R
+
+note over Client, C : Jackson builds a DigitalProduct from the JSON body before addProduct is called
+
+Client -> C : POST /products {name, price, downloadUrl, fileSizeMB}
+activate C
+C -> S : addProduct(product)
+activate S
+S -> R : save(product)
+activate R
+R --> S : savedProduct (id assigned)
+deactivate R
+S --> C : savedProduct
+deactivate S
+C --> Client : 201 Created {id, name, price, downloadUrl, fileSizeMB, ...}
+deactivate C
+
+caption ProductRepository is implemented by InMemoryProductRepository
+@enduml

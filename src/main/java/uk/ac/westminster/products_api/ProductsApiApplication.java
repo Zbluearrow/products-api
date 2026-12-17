@@ -1,5 +1,7 @@
 package uk.ac.westminster.products_api;
 
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -11,6 +13,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * web server on http://localhost:8080
  */
 
+@OpenAPIDefinition(info = @Info(
+		title = "Products API",
+		version = "1.0",
+		description = "REST API for a product catalogue: controller, service and repository layers, in-memory storage."))
 @SpringBootApplication
 public class ProductsApiApplication {
 
